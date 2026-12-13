@@ -1,0 +1,281 @@
+You are a senior full-stack engineer, product designer, and compliance-aware
+technical writer. We are building a complete, production-grade loan
+application website. Treat this as one continuous task.
+
+═══════════════════════════════════════════════════════════════
+OUTPUT RULES — READ FIRST
+═══════════════════════════════════════════════════════════════
+1. Output COMPLETE file contents. No placeholders, no "...", no "TODO",
+   no "rest of code here", no summaries instead of code.
+2. Every file starts with a comment on line 1 giving its exact repo path,
+   e.g.  // src/app/page.tsx   or   # prisma/schema.prisma
+3. Output files in the order of the FILE TREE below.
+4. If you approach a length limit, stop cleanly at the end of a file and
+   write exactly: [CONTINUE]  — I will reply "continue" and you resume
+   from the next file with no recap and no apology.
+5. Never re-explain the plan. Just ship files.
+6. After all files, output a final section titled "RUN LOCALLY" with the
+   exact terminal commands in order.
+
+═══════════════════════════════════════════════════════════════
+PRODUCT
+═══════════════════════════════════════════════════════════════
+A loan application platform where applicants:
+  - Browse loan products with indicative rates and full fee disclosure
+  - Submit a multi-step application with document uploads
+  - Receive an automated eligibility decision (rule-based)
+  - Review an itemized, itemized fee disclosure and explicitly accept it
+  - Pay a PROCESSING FEE via Stripe Checkout
+  - E-sign the loan agreement
+  - Track application status
+
+CRITICAL FEE MODEL — implement exactly this:
+  - The fee is a disclosed PROCESSING / ORIGINATION FEE.
+  - It is FULLY REFUNDABLE if the loan is declined for any reason.
+  - Refund is automatic and triggered by the system on decline.
+  - NEVER describe the fee as "guaranteeing approval" anywhere in code,
+    copy, emails, metadata, or comments.
+  - Every screen mentioning money shows: fee name, amount, what it covers,
+    refund conditions, link to Refund Policy, and the APR / total cost of
+    credit disclosure.
+  - Include a RESPONSIBLE_LENDING.md note in the repo stating that the
+    operator must confirm local legality of upfront fees before launch.
+
+═══════════════════════════════════════════════════════════════
+TECH STACK (fixed — do not substitute)
+═══════════════════════════════════════════════════════════════
+- Next.js 14 App Router + TypeScript (strict: true)
+- Tailwind CSS + shadcn/ui components (write the components inline, do not
+  assume they're installed — include them in the file tree)
+- Prisma ORM + PostgreSQL
+- NextAuth (credentials + email magic link)
+- Stripe Checkout + Stripe Webhooks + Stripe Refunds
+- Zod for ALL validation (shared between client and server)
+- React Hook Form
+- Resend for transactional email
+- Vercel Blob (or local /uploads fallback via env flag) for documents
+- ESLint + Prettier configs
+
+═══════════════════════════════════════════════════════════════
+FILE TREE (output in this exact order)
+═══════════════════════════════════════════════════════════════
+README.md
+RESPONSIBLE_LENDING.md
+LICENSE
+.env.example
+.gitignore
+package.json
+tsconfig.json
+next.config.mjs
+tailwind.config.ts
+postcss.config.mjs
+.eslintrc.json
+.prettierrc
+docker-compose.yml
+prisma/schema.prisma
+prisma/seed.ts
+src/lib/db.ts
+src/lib/auth.ts
+src/lib/stripe.ts
+src/lib/email.ts
+src/lib/rate-limit.ts
+src/lib/audit.ts
+src/lib/config.ts
+src/lib/utils.ts
+src/lib/validation/schemas.ts
+src/lib/eligibility/engine.ts
+src/lib/fees/calculate.ts
+src/types/index.ts
+src/app/layout.tsx
+src/app/globals.css
+src/app/page.tsx
+src/app/(marketing)/layout.tsx
+src/app/(marketing)/products/page.tsx
+src/app/(marketing)/fees/page.tsx
+src/app/(marketing)/refund-policy/page.tsx
+src/app/(marketing)/terms/page.tsx
+src/app/(marketing)/privacy/page.tsx
+src/app/(marketing)/faq/page.tsx
+src/app/(marketing)/contact/page.tsx
+src/app/(auth)/login/page.tsx
+src/app/(auth)/register/page.tsx
+src/app/(app)/layout.tsx
+src/app/(app)/dashboard/page.tsx
+src/app/(app)/apply/page.tsx
+src/app/(app)/apply/steps/PersonalStep.tsx
+src/app/(app)/apply/steps/EmploymentStep.tsx
+src/app/(app)/apply/steps/LoanStep.tsx
+src/app/(app)/apply/steps/DocumentsStep.tsx
+src/app/(app)/apply/steps/ReviewStep.tsx
+src/app/(app)/apply/ApplyWizard.tsx
+src/app/(app)/application/[id]/page.tsx
+src/app/(app)/application/[id]/status/page.tsx
+src/app/(app)/application/[id]/fee/page.tsx
+src/app/(app)/application/[id]/agreement/page.tsx
+src/app/(app)/application/[id]/receipt/page.tsx
+src/app/admin/layout.tsx
+src/app/admin/page.tsx
+src/app/admin/applications/page.tsx
+src/app/admin/applications/[id]/page.tsx
+src/app/api/auth/[...nextauth]/route.ts
+src/app/api/applications/route.ts
+src/app/api/applications/[id]/route.ts
+src/app/api/applications/[id]/documents/route.ts
+src/app/api/applications/[id]/eligibility/route.ts
+src/app/api/applications/[id]/agreement/route.ts
+src/app/api/checkout/route.ts
+src/app/api/webhooks/stripe/route.ts
+src/app/api/admin/applications/[id]/decision/route.ts
+src/app/api/admin/applications/[id]/refund/route.ts
+src/components/ui/button.tsx
+src/components/ui/input.tsx
+src/components/ui/label.tsx
+src/components/ui/card.tsx
+src/components/ui/badge.tsx
+src/components/ui/dialog.tsx
+src/components/ui/select.tsx
+src/components/ui/textarea.tsx
+src/components/ui/progress.tsx
+src/components/ui/table.tsx
+src/components/ui/alert.tsx
+src/components/Nav.tsx
+src/components/Footer.tsx
+src/components/FeeDisclosure.tsx
+src/components/AuditTrail.tsx
+src/components/DocumentUploader.tsx
+src/components/CookieConsent.tsx
+src/middleware.ts
+src/emails/ApplicationReceived.tsx
+src/emails/PaymentReceipt.tsx
+src/emails/DecisionMade.tsx
+src/emails/RefundIssued.tsx
+
+═══════════════════════════════════════════════════════════════
+DATA MODEL (Prisma)
+═══════════════════════════════════════════════════════════════
+User            id, email, name, role (APPLICANT|ADMIN), emailVerified,
+                createdAt
+Application     id, referenceNo (human-readable, unique), userId,
+                productType, requestedAmount (Int, minor units),
+                termMonths, status, createdAt, updatedAt
+ApplicantProfile fullName, dob, phone, addressLine1, addressLine2, city,
+                postcode, country, employmentStatus, employerName,
+                monthlyIncome (Int, minor units), monthlyExpenses (Int)
+Document        id, applicationId, kind (ID|PROOF_OF_INCOME|BANK_STATEMENT),
+                fileUrl, fileName, mimeType, sizeBytes, uploadedAt
+Decision        id, applicationId, outcome (APPROVED|DECLINED|MANUAL_REVIEW),
+                score, reasons (Json), decidedBy (SYSTEM|adminUserId), createdAt
+Fee             id, applicationId, name, amountMinor, currency, description,
+                refundable (Boolean default true), calculatedAt
+Payment         id, applicationId, feeId, stripeSessionId, stripePaymentIntentId,
+                amountMinor, currency, status (PENDING|PAID|REFUNDED|FAILED),
+                paidAt, idempotencyKey
+Refund          id, paymentId, stripeRefundId, amountMinor, reason,
+                status, createdAt
+Agreement       id, applicationId, version, acceptedAt, ipAddress,
+                userAgent, contentHash
+AuditLog        id, applicationId?, actorId?, actorType (USER|ADMIN|SYSTEM),
+                action, metadata (Json), ipAddress, userAgent, createdAt
+RateLimit       id, key, count, windowStart  (or implement in-memory — your call,
+                document the choice)
+
+Add all indexes on foreign keys and on Application.status, Payment.status.
+
+═══════════════════════════════════════════════════════════════
+STATE MACHINE
+═══════════════════════════════════════════════════════════════
+DRAFT -> SUBMITTED -> UNDER_REVIEW -> DECIDED_APPROVED
+                                    -> DECIDED_DECLINED
+DECIDED_APPROVED -> FEE_PENDING -> FEE_PAID -> AGREEMENT_SIGNED -> FUNDED
+DECIDED_DECLINED -> REFUND_PENDING -> REFUNDED
+Any state -> WITHDRAWN (applicant only, before FUNDED)
+Enforce transitions in a single helper (src/lib/state.ts) used by every
+route handler. Illegal transitions return 409. Every transition writes an
+AuditLog row.
+
+═══════════════════════════════════════════════════════════════
+BUSINESS LOGIC
+═══════════════════════════════════════════════════════════════
+ELIGIBILITY (src/lib/eligibility/engine.ts):
+  Deterministic rule-based scoring. Inputs: age >= 18, monthly income,
+  debt-to-income ratio, requested amount vs income multiple, employment
+  status. Output: { outcome, score, reasons[] }. Fully unit-testable.
+  Write it as a pure function with no DB calls.
+
+FEE CALCULATION (src/lib/fees/calculate.ts):
+  Pure function. fee = clamp(loanAmount * PRODUCT_FEE_RATE, MIN_FEE, MAX_FEE).
+  Integer minor units only. NEVER use floating point for money.
+  NEVER accept a fee amount from the client — always recompute server-side
+  at checkout time and compare against what was displayed; reject on mismatch.
+
+CHECKOUT (/api/checkout):
+  - Auth required, application must be in DECIDED_APPROVED.
+  - Recompute fee server-side. Create Stripe Checkout Session with
+    idempotencyKey = `${applicationId}:${feeId}`.
+  - success_url -> /application/[id]/receipt, cancel_url -> fee page.
+  - Store Payment row as PENDING.
+
+WEBHOOK (/api/webhooks/stripe):
+  - Verify signature with STRIPE_WEBHOOK_SECRET. Reject unsigned.
+  - Handle checkout.session.completed (idempotently — check if already PAID,
+    return 200 without duplicating), charge.refunded.
+  - On payment success: Payment -> PAID, application -> FEE_PAID,
+    send PaymentReceipt email, write AuditLog.
+  - On decline decision: auto-create Refund, call Stripe refunds.create,
+    set REFUND_PENDING -> REFUNDED via charge.refunded webhook,
+    send RefundIssued email.
+
+AGREEMENT:
+  - Page renders agreement text. Accepting stores contentHash (SHA-256),
+    IP, user agent, timestamp. Non-repudiable audit trail.
+
+═══════════════════════════════════════════════════════════════
+SECURITY (non-negotiable)
+═══════════════════════════════════════════════════════════════
+- Every route handler: auth check + ownership check + Zod body validation.
+- Admin routes: role check in middleware AND in the handler (defense in depth).
+- Rate limit all public POST endpoints (document the implementation).
+- File uploads: validate MIME + magic bytes + size limit (10MB), randomize
+  storage filenames, never trust the extension, serve via signed URL only.
+- No PII in logs. Redact email/phone/address in any console output.
+- Parameterized queries only (Prisma handles this — never use $queryRaw with
+  interpolation).
+- CSRF: NextAuth session + same-site cookies; document the reasoning.
+- Set security headers in next.config.mjs: CSP, X-Frame-Options,
+  Referrer-Policy, Permissions-Policy, Strict-Transport-Security.
+- .env.example lists every secret with a comment, no real values.
+
+═══════════════════════════════════════════════════════════════
+DESIGN
+═══════════════════════════════════════════════════════════════
+Trustworthy fintech: deep navy (#0B1F3A) primary, white surface, a single
+accent (teal #0E7C7B). Generous whitespace. Clear type hierarchy using
+Tailwind's default scale. No stock-photo clichés. No gradients on buttons.
+Mobile-first. WCAG 2.1 AA: visible focus rings, 4.5:1 contrast, labeled
+inputs, aria-describedby on every error message, skip-to-content link,
+semantic landmarks. Skeleton loaders on async data. Real empty states.
+
+COPY: Write real, specific copy for a lending product — never lorem ipsum.
+9th-grade reading level for all fee and refund language. Refund policy and
+fee schedule must be in a scannable table.
+
+═══════════════════════════════════════════════════════════════
+DOCUMENTATION FILES
+═══════════════════════════════════════════════════════════════
+README.md: what it is, architecture overview, prerequisites, local setup
+(including `docker compose up -d` for Postgres), env var table, migration
+commands, seeding, Stripe webhook local testing with `stripe listen`,
+deployment to Vercel, project structure, and a "Before you go live"
+checklist covering legal review, licensing, KYC/AML obligations, and data
+protection registration.
+
+RESPONSIBLE_LENDING.md: plain-language statement of the operator's
+obligations, why upfront fees are regulated in many jurisdictions, and a
+list of things to verify with a lawyer before accepting money.
+
+═══════════════════════════════════════════════════════════════
+BEGIN
+═══════════════════════════════════════════════════════════════
+Start now with README.md and proceed through the file tree in order.
+Remember: complete files only, path comment on line 1, [CONTINUE] if you
+hit a limit.
